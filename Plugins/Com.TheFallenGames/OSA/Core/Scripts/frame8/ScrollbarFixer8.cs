@@ -270,9 +270,14 @@ namespace frame8.Logic.Misc.Visual.UI.MonoBehaviours
         {
             var value = this.ScrollRectProxy.GetNormalizedPosition();
             #if DEBUG_EVENTS
+			#if UNITY_6000_6_OR_NEWER
+			var instanceId = gameObject.GetEntityId();
+			#else
+			var instanceId = gameObject.GetInstanceID();
+			#endif
 			string didReceivePointerDown = _PointerDownReceivedForCurrentDrag == null ? "(null)" : _PointerDownReceivedForCurrentDrag.Value.ToString();
 			Debug.Log(
-				gameObject.name + gameObject.GetInstanceID() + ", didReceivePointerDown=" + didReceivePointerDown + 
+				gameObject.name + instanceId + ", didReceivePointerDown=" + didReceivePointerDown +
 				", UpdateOnNoDragging _Scrollbar.value = " + (float)value, gameObject
 			);
             #endif
@@ -326,8 +331,13 @@ namespace frame8.Logic.Misc.Visual.UI.MonoBehaviours
         {
             var didReceivePointerDown = this._PointerDownReceivedForCurrentDrag.Value;
             #if DEBUG_EVENTS
+			#if UNITY_6000_6_OR_NEWER
+			var instanceId = gameObject.GetEntityId();
+			#else
+			var instanceId = gameObject.GetInstanceID();
+			#endif
 			Debug.Log(
-				gameObject.name + gameObject.GetInstanceID() + ", didReceivePointerDown=" + didReceivePointerDown +
+				gameObject.name + instanceId + ", didReceivePointerDown=" + didReceivePointerDown +
 				", UpdateOnPreDragging _Scrollbar.value = " + (float)_Scrollbar.value, gameObject
 			);
             #endif

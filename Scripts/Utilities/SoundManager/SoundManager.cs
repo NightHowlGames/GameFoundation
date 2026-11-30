@@ -458,7 +458,11 @@ namespace DigitalRuby.SoundManagerNamespace
 
                 if (persist)
                 {
+#if UNITY_6000_6_OR_NEWER
+                    if (!source.gameObject.name.StartsWith("PersistedBySoundManager-")) source.gameObject.name = "PersistedBySoundManager-" + source.gameObject.name + "-" + source.gameObject.GetEntityId();
+#else
                     if (!source.gameObject.name.StartsWith("PersistedBySoundManager-")) source.gameObject.name = "PersistedBySoundManager-" + source.gameObject.name + "-" + source.gameObject.GetInstanceID();
+#endif
                     source.gameObject.transform.parent = null;
                     DontDestroyOnLoad(source.gameObject);
                     persistedSounds.Add(s);
