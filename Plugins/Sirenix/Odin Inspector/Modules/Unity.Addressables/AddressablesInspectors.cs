@@ -985,6 +985,49 @@ namespace Sirenix.OdinInspector.Modules.Addressables.Editor
                     searchFilter += $"t:{filterType.Name} ";
                 }
 
+#if UNITY_6000_6_OR_NEWER
+                var assetGuids = AssetDatabase.FindAssets(searchFilter, new[] { "Assets" });
+                if (assetGuids.Length > 0)
+                {
+                    var addedGuids = new HashSet<string>();
+                    foreach (OdinMenuItem item in tree.EnumerateTree())
+                    {
+                        if (item.Value != null)
+                        {
+                            addedGuids.Add((item.Value as AddressableAssetEntry).guid);
+                        }
+                    }
+
+                    const string NON_ADDRESSABLES_ITEM_NAME = "Non Addressables";
+                    var nonAddressablesItem = new OdinMenuItem(tree, NON_ADDRESSABLES_ITEM_NAME, null) {Icon = EditorIcons.UnityLogo};
+                    tree.MenuItems.Add(nonAddressablesItem);
+
+                    foreach (string guid in assetGuids)
+                    {
+                        if (addedGuids.Contains(guid)) continue;
+
+                        string path = AssetDatabase.GUIDToAssetPath(guid);
+                        var entry = OdinAddressableUtility.CreateFakeAddressableAssetEntry(guid);
+                        var icon = AssetDatabase.GetCachedIcon(path);
+                        if (listMode == SelectorListMode.Flat)
+                        {
+                            string name = AssetDatabase.IsValidFolder(path) ? System.IO.Path.GetFileName(path) : System.IO.Path.GetFileNameWithoutExtension(path);
+                            nonAddressablesItem.ChildMenuItems.Add(new OdinMenuItem(tree, name, entry) {Icon = icon});
+                        }
+                        else
+                        {
+                            if (!AssetDatabase.IsValidFolder(path))
+                            {
+                                int extensionEndingIndex = GetExtensionsEndingIndex(path);
+                                if (extensionEndingIndex != -1) path = path.Substring(0, extensionEndingIndex);
+                            }
+                            path = RemoveBaseDirectoryFromAssetPath(path);
+                            tree.Add($"{NON_ADDRESSABLES_ITEM_NAME}/{path}", entry, icon);
+                        }
+                    }
+                    nonAddressablesItem.ChildMenuItems.SortMenuItemsByName();
+                }
+#else
                 IEnumerator<HierarchyProperty> enumerator = AssetDatabase_Internals.EnumerateAllAssets(searchFilter, false, AssetDatabaseSearchArea.InAssetsOnly);
 
                 if (enumerator.MoveNext())
@@ -1044,6 +1087,7 @@ namespace Sirenix.OdinInspector.Modules.Addressables.Editor
 
                     nonAddressablesItem.ChildMenuItems.SortMenuItemsByName();
                 }
+#endif
             }
 
             OdinMenuItem noneItem;

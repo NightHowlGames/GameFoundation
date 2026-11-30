@@ -72,7 +72,11 @@ namespace Com.ForbiddenByte.OSA.Util
                 preferredWidthToSet = this.preferredWidth;
             }
 
+#if UNITY_6000_6_OR_NEWER
+            this.SetLayoutInputForAxis(minWidthToSet, LayoutUtility.DefaultMaxSize, preferredWidthToSet, -1, 0);
+#else
             this.SetLayoutInputForAxis(minWidthToSet, preferredWidthToSet, -1, 0);
+#endif
         }
 
         public override void CalculateLayoutInputVertical()
@@ -92,7 +96,11 @@ namespace Com.ForbiddenByte.OSA.Util
                 preferredHeightToSet = this.preferredHeight;
             }
 
+#if UNITY_6000_6_OR_NEWER
+            this.SetLayoutInputForAxis(minHeightToSet, LayoutUtility.DefaultMaxSize, preferredHeightToSet, -1, 1);
+#else
             this.SetLayoutInputForAxis(minHeightToSet, preferredHeightToSet, -1, 1);
+#endif
         }
 
         public override void SetLayoutHorizontal()

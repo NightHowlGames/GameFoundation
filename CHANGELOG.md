@@ -39,6 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Update Odin editor asset lookup and OSA layout inputs for Unity 6000.6 APIs.
 - **A failed screen load was cached and made that screen unopenable for the rest of the
   process.** `ScreenManager.GetScreen` removed the in-flight `Task` from
   `typeToPendingScreen` on the line *after* the await, so a throw skipped the removal and
